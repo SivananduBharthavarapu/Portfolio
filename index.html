@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Bharthavarapu Sivanandu — Portfolio / 2026 Engineer</title>
+<meta name="description" content="Sivanandu Bharthavarapu — AI/ML student & Full-Stack Developer. Internships at AICTE and GreenAI. Projects: Smart Attendance, Jarvis Voice Assistant, Movie Recommender, Library Management, MERN Binding Shop.">
+<meta name="theme-color" content="#050505">
+<!-- fonts & libs (fonts unchanged as requested) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<!-- GSAP + Lenis -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js" defer></script>
+
+<style>
+    /* ------------------------------------------------------------------
+       PRESERVED DESIGN TOKENS (colors + fonts kept EXACT as requested)
+    ------------------------------------------------------------------ */
+    :root {
+        --bg: #050505;
+        --surface: #0a0a0a;
+        --txt-primary: #f0f0f0;
+        --txt-secondary: #888888;
+        --accent: #FF3333; /* Signal Red */
+        --code: #00FF9C;   /* Terminal Green */
+
+        --font-display: 'Space Grotesk', sans-serif;
+        --font-code: 'JetBrains Mono', monospace;
+
+        --container-width: 92vw;
+        --easing: cubic-bezier(0.16, 1, 0.3, 1);
+        --radius: 14px;
+        --max-width: 1200px;
+    }
+
+    /* RESET */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html,body { height: 100%; }
+    body {
+        background-color: var(--bg);
+        color: var(--txt-primary);
+        font-family: var(--font-display);
+        -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+        overflow-x:hidden;
+        -webkit-text-size-adjust:100%;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+
+    /* GLOBAL LAYOUT */
+    .wrap { max-width: var(--max-width); margin: 32px auto; padding: 20px; }
+    header { position: sticky; top: 18px; z-index: 80; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; background: linear-gradient(180deg, transparent, rgba(255,255,255,0.02)); border-radius:12px; }
+    .brand { font-weight:700; letter-spacing:-0.02em; }
+    nav { display:flex; gap:12px; align-items:center; }
+
+    /* Cursor hidden? original had cursor none - user used that; but full UX needs pointer visible.
+       We'll keep custom cursor and allow native cursor by default (so accessibility preserved).
+    */
+    .cursor-dot, .cursor-circle { position: fixed; pointer-events: none; z-index:9999; transform: translate(-50%,-50%); border-radius:50%; mix-blend-mode:normal; }
+    .cursor-dot { width:8px; height:8px; background: var(--accent); transition: transform .12s linear; }
+    .cursor-circle { width:36px; height:36px; border:1px solid rgba(255,255,255,0.12); transition: transform .18s var(--easing), width .18s var(--easing), height .18s var(--easing); border-radius:50%; }
+    .cursor-circle.active { width:78px; height:78px; background: rgba(255,51,51,0.06); border-color: var(--accent); backdrop-filter: blur(3px); }
+
+    /* Neural canvas */
+    #neural-canvas { position: fixed; inset:0; z-index: -1; opacity: 0.36; }
+
+    /* Preloader */
+    .loader { position: fixed; inset:0; display:flex;align-items:center;justify-content:center;flex-direction:column;background:var(--bg); z-index:9998; }
+    .mono { font-family: var(--font-code); color:var(--txt-secondary); text-transform:uppercase; letter-spacing:0.06em; font-size:0.85rem; }
+    .loader .pct { font-family:var(--font-code); color:var(--accent); font-size:2rem; letter-spacing:0.12em; }
+
+    /* HERO (kept font sizes and color scheme) */
+    .hero { min-height: 92vh; display:flex; align-items:center; gap:28px; padding: 28px 0; }
+    .hero-left { flex:1; max-width: 720px; }
+    .hero-right { width: 340px; display:flex; align-items:center; justify-content:center; }
+    .mega { font-size: clamp(42px, 10vw, 110px); line-height:0.92; font-weight:700; text-transform:uppercase; }
+    .sub { color:var(--txt-secondary); margin-top:10px; max-width:60ch; }
+
+    .pills { margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; }
+    .pill { background: rgba(255,255,255,0.02); padding:8px 12px; border-radius:999px; color:var(--txt-secondary); font-weight:700; font-family:var(--font-code); font-size:0.85rem; }
+
+    .cta { margin-top:18px; display:flex; gap:12px; }
+
+    .btn { padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:800; border: none; }
+    .btn-primary { background: linear-gradient(90deg, var(--accent), #7C3AED); color: #07101a; box-shadow: 0 12px 36px rgba(124,58,237,0.08); }
+    .btn-ghost { background: transparent; border: 1px solid rgba(255,255,255,0.04); color:var(--txt-primary); }
+
+    /* right card - pure SVG abstraction (no images) */
+    .avatar-panel { width:320px; height:340px; border-radius:16px; display:flex; align-items:center; justify-content:center; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); box-shadow: 0 20px 60px rgba(0,0,0,0.6); padding:18px; }
+
+    /* Ticker (skills marquee) */
+    .ticker { overflow:hidden; white-space:nowrap; border-top:1px solid rgba(255,255,255,0.02); border-bottom:1px solid rgba(255,255,255,0.02); padding:18px 0; margin-top:28px; color:rgba(255,255,255,0.06); font-weight:800; font-size:36px; }
+    .ticker span { display:inline-block; margin-right:40px; -webkit-text-stroke:1px #fff; color: transparent; opacity:0.5; }
+
+    /* Project table */
+    .projects { margin-top:34px; display:flex; flex-direction:column; gap:8px; }
+    .project-row { display:grid; grid-template-columns: 0.9fr 3fr 1fr; gap:18px; padding:18px 12px; border-radius:10px; transition: transform .36s var(--easing), background .36s var(--easing); cursor:pointer; align-items:center; }
+    .project-row:hover { transform: translateY(-6px); background: rgba(255,255,255,0.02); }
+    .proj-index { font-family:var(--font-code); color:var(--txt-secondary); font-weight:700; }
+    .proj-title { font-size: clamp(18px, 3vw, 28px); font-weight:700; }
+    .proj-meta { color:var(--txt-secondary); font-size:0.95rem; }
+
+    /* Drawer details (we will create modal overlays for details) */
+    .detail-overlay { position:fixed; inset:0; background: rgba(2,6,23,0.9); z-index:120; display:flex; align-items:center; justify-content:center; padding:28px; }
+    .detail-panel { max-width:980px; width:100%; background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); padding:22px; border-radius:12px; box-shadow:0 30px 90px rgba(0,0,0,0.8); color:var(--txt-primary); }
+
+    /* Two column layout for experience + skills */
+    .two-col { margin-top:36px; display:grid; grid-template-columns: 1fr 360px; gap:22px; }
+    .card { background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); padding:16px; border-radius:12px; }
+
+    .timeline { display:flex; flex-direction:column; gap:14px; }
+    .time { display:flex; gap:12px; align-items:flex-start; }
+    .time .date { min-width:110px; font-weight:800; color:#7C3AED; font-family:var(--font-code); }
+    .time .desc { color:var(--txt-secondary); }
+
+    .skills-list { display:flex; flex-direction:column; gap:12px; }
+    .skill { display:flex; flex-direction:column; gap:8px; }
+    .skill .row { display:flex; justify-content:space-between; align-items:center; }
+    .bar { height:12px; background: rgba(255,255,255,0.03); border-radius:999px; overflow:hidden; }
+    .bar .progress { height:100%; width:0%; background: linear-gradient(90deg,var(--accent), #7C3AED); transition: width 1s var(--easing); }
+
+    /* Resume card */
+    .resume-card { margin-top:24px; padding:16px; border-radius:12px; }
+
+    /* Contact area */
+    .contact { margin-top:36px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .contact .email { font-family:var(--font-code); color:var(--code); font-weight:800; }
+
+    footer { margin-top:36px; padding-top:16px; border-top: 1px solid rgba(255,255,255,0.02); color:var(--txt-secondary); display:flex; justify-content:space-between; align-items:center; font-size:0.92rem; }
+
+    /* responsive */
+    @media (max-width:980px) {
+        .hero { flex-direction:column; }
+        .hero-right { width:100%; order:2; }
+        .projects { gap:12px; }
+        .two-col { grid-template-columns:1fr; }
+        .ticker { font-size:28px; }
+    }
+
+    /* reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; animation: none !important; }
+    }
+</style>
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div class="loader" id="loader" role="status" aria-live="polite" aria-label="Loading">
+  <div class="mono pct" id="loaderPct">000%</div>
+  <div class="loader-text mono" aria-hidden="true">INITIALIZING NEURAL INTERFACE</div>
+</div>
+
+<!-- custom cursor -->
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+<div class="cursor-circle" id="cursorCircle" aria-hidden="true"></div>
+
+<!-- neural canvas -->
+<canvas id="neural-canvas" aria-hidden="true"></canvas>
+
+<div class="wrap" id="siteRoot" role="main" tabindex="-1">
+
+  <!-- header -->
+  <header role="banner" aria-label="Top Navigation">
+    <div class="brand">SIVANANDU.B</div>
+    <nav role="navigation" aria-label="Primary">
+      <a href="#projects" class="nav-link">Projects</a>
+      <a href="#experience" class="nav-link">Experience</a>
+      <a href="#resume" class="nav-link">Resume</a>
+      <a href="#contact" class="btn btn-ghost">Contact</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-left">
+      <div class="mono">/// ARCHITECT & ENGINEER</div>
+      <h1 id="heroTitle" class="mega">SOFTWARE REALITY</h1>
+      <p class="sub">I build practical AI systems and polished web products — from CNN prototypes to production MERN applications. I lead small teams, ship robust code, and prefer clean, maintainable architecture.</p>
+
+      <div class="pills" role="list">
+        <div class="pill" role="listitem">B.Tech CSE (AI/ML) — CGPA 8.6</div>
+        <div class="pill" role="listitem">200+ LeetCode solves</div>
+        <div class="pill" role="listitem">HackerRank Gold — Java & Algorithms</div>
+      </div>
+
+      <div class="cta">
+        <button class="btn btn-primary" id="btnViewProjects" aria-controls="projects">View Projects</button>
+        <button class="btn btn-ghost" id="btnPrintResume">Printable Resume</button>
+      </div>
+
+      <div style="margin-top:14px;color:var(--txt-secondary);font-size:14px">
+        Internships: <strong>AICTE — Web Development</strong> (May–Jul 2025), <strong>GreenAI — Machine Learning</strong> (2025).
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <!-- stylized SVG panel (no images) -->
+      <div class="avatar-panel" id="avatarPanel" aria-hidden="false" role="img" aria-label="Abstract portrait">
+        <svg width="260" height="300" viewBox="0 0 260 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="G" x1="0" x2="1">
+              <stop offset="0" stop-color="#050505" stop-opacity="0"/>
+              <stop offset="1" stop-color="#7C3AED" stop-opacity="0.08"/>
+            </linearGradient>
+          </defs>
+          <rect width="260" height="300" rx="16" fill="url(#G)"/>
+          <g transform="translate(30,22)">
+            <rect x="0" y="80" rx="14" width="200" height="140" fill="rgba(255,255,255,0.02)"/>
+            <circle cx="100" cy="50" r="46" fill="rgba(255,255,255,0.03)"/>
+            <circle cx="80" cy="44" r="6" fill="#00FF9C"/>
+            <circle cx="120" cy="44" r="6" fill="#FF3333"/>
+            <!-- code-like lines -->
+            <g transform="translate(10,160)" fill="rgba(255,255,255,0.03)">
+              <rect x="0" y="0" width="180" height="8" rx="4"></rect>
+              <rect x="0" y="18" width="140" height="8" rx="4"></rect>
+              <rect x="0" y="36" width="100" height="8" rx="4"></rect>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ticker -->
+  <div class="ticker" aria-hidden="true" id="skillTicker">
+    <span>JAVA SPRING</span>
+    <span>PYTHON</span>
+    <span>TENSORFLOW</span>
+    <span>REACT.JS</span>
+    <span>SYSTEM DESIGN</span>
+    <span>SQL</span>
+    <span>DOCKER</span>
+    <span>ML PIPELINES</span>
+    <span>OPENCV</span>
+  </div>
+
+  <!-- Projects -->
+  <section id="projects" aria-labelledby="projectsHeading">
+    <h2 id="projectsHeading" style="font-size:28px;margin-bottom:6px">DEPLOYED UNITS — Projects (5)</h2>
+    <p class="mono" style="margin-bottom:18px">Select a project to open technical details and contact CTA.</p>
+
+    <div class="projects" role="list" id="projectsList">
+      <!-- Each has data-id used to render overlay detail -->
+      <div class="project-row" role="button" tabindex="0" data-id="smart-attendance">
+        <div class="proj-index mono">01</div>
+        <div>
+          <div class="proj-title">Smart Attendance System</div>
+          <div class="proj-meta">Python · OpenCV · FaceNet · SQLite — Real-time attendance with gesture marking</div>
+        </div>
+        <div class="proj-meta mono">Edge-ready</div>
+      </div>
+
+      <div class="project-row" role="button" tabindex="0" data-id="jarvis">
+        <div class="proj-index mono">02</div>
+        <div>
+          <div class="proj-title">Jarvis Voice Assistant</div>
+          <div class="proj-meta">Python · Gemini API · Selenium — Voice automations & browser workflows</div>
+        </div>
+        <div class="proj-meta mono">Automation</div>
+      </div>
+
+      <div class="project-row" role="button" tabindex="0" data-id="movie-recommender">
+        <div class="proj-index mono">03</div>
+        <div>
+          <div class="proj-title">Movie Recommendation Engine</div>
+          <div class="proj-meta">Python · TF-IDF · scikit-learn — Content-based recommendations with A/B validation</div>
+        </div>
+        <div class="proj-meta mono">NLP</div>
+      </div>
+
+      <div class="project-row" role="button" tabindex="0" data-id="library-mgmt">
+        <div class="proj-index mono">04</div>
+        <div>
+          <div class="proj-title">Library Management System</div>
+          <div class="proj-meta">Java · OOP · MySQL — Modular architecture, transaction-safe</div>
+        </div>
+        <div class="proj-meta mono">Backend</div>
+      </div>
+
+      <div class="project-row" role="button" tabindex="0" data-id="mern-binding">
+        <div class="proj-index mono">05</div>
+        <div>
+          <div class="proj-title">MERN Binding Shop (Production)</div>
+          <div class="proj-meta">React · Node · Express · MongoDB — Dynamic pricing, admin, deployed</div>
+        </div>
+        <div class="proj-meta mono">Full-Stack</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Experience & Skills -->
+  <section id="experience" class="two-col" aria-labelledby="experienceHeading">
+    <div>
+      <h2 id="experienceHeading" style="margin-bottom:10px">Experience & Internships</h2>
+      <div class="card timeline" role="list">
+        <div class="time" role="listitem">
+          <div class="date">May — Jul 2025</div>
+          <div>
+            <strong>Web Development Intern — AICTE</strong>
+            <div class="desc">Built MERN e-commerce for printing & binding: dynamic pricing, product customization, cart & order management using MongoDB. Focused on maintainable APIs and admin workflows.</div>
+          </div>
+        </div>
+
+        <div class="time" role="listitem">
+          <div class="date">2025</div>
+          <div>
+            <strong>Machine Learning Intern — GreenAI</strong>
+            <div class="desc">Designed CNN-based waste classification pipeline: preprocessing, augmentation, training & hyperparameter search. Improved validation scores via systematic experiments.</div>
+          </div>
+        </div>
+
+        <div class="time" role="listitem">
+          <div class="date">2024</div>
+          <div>
+            <strong>Cognizant Deep Skilling</strong>
+            <div class="desc">Completed Test-Driven Development modules and interview preparation coursework.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h3 style="margin:0 0 10px">Skills</h3>
+        <div class="skills-list" aria-hidden="false">
+          <div class="skill">
+            <div class="row"><div>Python</div><div class="mono">95%</div></div>
+            <div class="bar"><div class="progress" data-fill="95%"></div></div>
+          </div>
+
+          <div class="skill">
+            <div class="row"><div>Java</div><div class="mono">90%</div></div>
+            <div class="bar"><div class="progress" data-fill="90%"></div></div>
+          </div>
+
+          <div class="skill">
+            <div class="row"><div>React / MERN</div><div class="mono">82%</div></div>
+            <div class="bar"><div class="progress" data-fill="82%"></div></div>
+          </div>
+
+          <div class="skill">
+            <div class="row"><div>CV / Deep Learning</div><div class="mono">84%</div></div>
+            <div class="bar"><div class="progress" data-fill="84%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h3 style="margin:0 0 10px">Achievements</h3>
+        <ul style="color:var(--txt-secondary);line-height:1.6;margin-left:16px">
+          <li>200+ LeetCode solves — focused on algorithmic optimization.</li>
+          <li>HackerRank Gold — Java & Algorithms (Top 10%).</li>
+          <li>Wipro TalentNext — Java Full Stack (2025).</li>
+          <li>3rd place — College DSA competition; AIR 1100 in TCS CodeVita.</li>
+        </ul>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Resume (print-friendly) -->
+  <section id="resume" class="section" aria-labelledby="resumeHeading">
+    <h2 id="resumeHeading">Resume — Web / Printable</h2>
+    <div class="card resume-card">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div>
+          <h3 style="margin:0">Sivanandu Bharthavarapu</h3>
+          <div class="mono" style="margin-top:6px">B.Tech CSE (AI/ML) — CGPA 8.6</div>
+          <div style="margin-top:8px;color:var(--txt-secondary)">Guntur, Andhra Pradesh</div>
+        </div>
+        <div style="text-align:right">
+          <div class="mono" style="margin-bottom:8px">Contact</div>
+          <div class="contact email mono">bsivanandu@gmail.com</div>
+          <div style="margin-top:8px" class="mono">+91 8919110478</div>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid rgba(255,255,255,0.03);margin:16px 0">
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div>
+          <h4 style="margin:0 0 8px">Experience</h4>
+          <p class="mono" style="color:var(--txt-secondary);margin:0 0 8px"><strong>GreenAI — ML Intern</strong> — CNN waste classification; preprocessing, augmentation, tuning; pipeline & documentation.</p>
+          <p class="mono" style="color:var(--txt-secondary);margin:0 0 8px"><strong>AICTE — Web Dev Intern</strong> — MERN e-commerce for printing & binding with dynamic pricing & admin panel.</p>
+        </div>
+
+        <div>
+          <h4 style="margin:0 0 8px">Education & Certs</h4>
+          <p class="mono" style="color:var(--txt-secondary);margin:0 0 8px"><strong>R.V.R & J.C College of Engineering</strong> — B.Tech CSE (AI/ML), CGPA 8.6 (expected 2026)</p>
+          <p class="mono" style="color:var(--txt-secondary);margin:0 0 8px"><strong>Wipro TalentNext</strong> — Java Full Stack Certificate (2025)</p>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="btnPrint">Open Printable</button>
+        <button class="btn btn-ghost" id="btnDownloadTxt">Download TXT</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" style="margin-top:36px;">
+    <div class="card" style="display:flex;flex-direction:column;gap:12px;align-items:center">
+      <h2 style="margin:0">Contact</h2>
+      <p class="mono" style="color:var(--txt-secondary)">Open to internships, freelance work and full-time roles. Email is preferred.</p>
+      <div style="display:flex;gap:12px;align-items:center">
+        <a class="btn btn-primary" href="mailto:bsivanandu@gmail.com?subject=Opportunity">Email — bsivanandu@gmail.com</a>
+        <a class="btn btn-ghost" href="#" id="github">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="mono">DESIGNED BY BHARTHAVARAPU SIVANANDU — SYSTEM V.2026</div>
+    <div class="mono">© <span id="year"></span></div>
+  </footer>
+</div>
+
+<!-- Detail overlay template container (in DOM for accessibility) -->
+<div id="detailRoot" aria-hidden="true"></div>
+
+<script>
+/* =========================
+   MAX PERFORMANCE SCRIPT
+   - Lightweight, deferred usage of GSAP + Lenis
+   - Reduced-motion aware
+   - Accessible keyboard interactions
+   - No external images
+   ========================= */
+
+document.getElementById('year').textContent = new Date().getFullYear();
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* --------------------------
+   PRELOADER
+   -------------------------- */
+(function preloader(){
+  const loader = document.getElementById('loader');
+  const pct = document.getElementById('loaderPct');
+  let n = 0;
+  const t = setInterval(()=>{
+    n += Math.floor(Math.random()*6) + 2;
+    if(n >= 100) n = 100;
+    pct.textContent = String(n).padStart(3,'0') + '%';
+    if(n === 100){
+      clearInterval(t);
+      // exit animation
+      if(window.gsap && !prefersReduced){
+        gsap.to(loader, { yPercent:-100, duration:1.1, ease:'power4.inOut', onComplete: ()=> loader.remove()});
+      } else {
+        loader.remove();
+      }
+      initInteractive();
+    }
+  }, 24);
+})();
+
+/* --------------------------
+   NEURAL PARTICLE CANVAS
+   - optimized drawing; uses requestAnimationFrame only when visible
+   -------------------------- */
+function initNeuralCanvas(){
+  const canvas = document.getElementById('neural-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w=0,h=0, particles=[];
+  const mouse = {x:-9999, y:-9999};
+  const baseCount = (window.innerWidth < 768) ? 60 : 120;
+
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    particles = [];
+    for(let i=0;i<baseCount;i++){
+      particles.push({
+        x: Math.random()*w,
+        y: Math.random()*h,
+        vx: (Math.random()-0.5)*0.6,
+        vy: (Math.random()-0.5)*0.6,
+        r: Math.random()*1.8 + 0.4
+      });
+    }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    const conn = 140;
+    for(let i=0;i<particles.length;i++){
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy;
+      if(p.x<0||p.x>w) p.vx *= -1;
+      if(p.y<0||p.y>h) p.vy *= -1;
+
+      // mouse repulse lightly
+      const dx = mouse.x - p.x, dy = mouse.y - p.y;
+      const d = Math.hypot(dx,dy);
+      if(d < 220){
+        p.x -= (dx/d)*((220-d)/220)*0.8;
+        p.y -= (dy/d)*((220-d)/220)*0.8;
+      }
+
+      // draw point
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+
+      // connect
+      for(let j=i+1;j<particles.length;j++){
+        const q = particles[j];
+        const dx2 = p.x - q.x, dy2 = p.y - q.y;
+        const dist = Math.hypot(dx2,dy2);
+        if(dist < conn){
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(255,255,255,${1 - dist/conn})`;
+          ctx.lineWidth = 0.5;
+          ctx.moveTo(p.x,p.y);
+          ctx.lineTo(q.x,q.y);
+          ctx.stroke();
+        }
+      }
+    }
+    rafId = requestAnimationFrame(draw);
+  }
+
+  let rafId = null;
+  function start(){ if(rafId==null) { resize(); draw(); } }
+  function stop(){ if(rafId) cancelAnimationFrame(rafId); rafId = null; }
+  window.addEventListener('resize', resize);
+  window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  // pause when not visible
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting) start(); else stop();
+    });
+  }, { threshold: 0.01 });
+  obs.observe(document.querySelector('#siteRoot') || document.body);
+}
+initNeuralCanvas();
+
+/* --------------------------
+   CUSTOM CURSOR (magnetic hover)
+   -------------------------- */
+(function cursor(){
+  const dot = document.getElementById('cursorDot');
+  const circ = document.getElementById('cursorCircle');
+  if(!dot || !circ) return;
+  document.addEventListener('mousemove', e=>{
+    // move cursor quickly (GPU friendly transforms)
+    dot.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+    circ.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+  });
+
+  const magnets = document.querySelectorAll('button, a, .project-row');
+  magnets.forEach(el=>{
+    el.addEventListener('mouseenter', ()=> circ.classList.add('active') );
+    el.addEventListener('mouseleave', ()=> circ.classList.remove('active') );
+  });
+
+  // hide on touch devices
+  window.addEventListener('touchstart', ()=>{ dot.style.display='none'; circ.style.display='none'; }, {passive:true});
+})();
+
+/* --------------------------
+   SMOOTH SCROLL (Lenis) + GSAP reveal
+   -------------------------- */
+function initInteractive(){
+  // Lenis smooth scrolling if available
+  if(window.Lenis && !prefersReduced){
+    const lenis = new Lenis({ duration: 1, easing: t=>Math.min(1,1.001-Math.pow(2,-10*t)), direction:'vertical', smooth:true });
+    function raf(t){ lenis.raf(t); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+  }
+
+  // GSAP reveals (or fallback intersection observer)
+  const revealEls = document.querySelectorAll('.project-row, .card, .hero-left, .avatar-panel, .ticker, .time');
+  if(window.gsap && window.gsap.ScrollTrigger && !prefersReduced){
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.from('.hero-left', {opacity:0, y:18, duration:0.9, ease:'power3.out'});
+    gsap.from('.avatar-panel', {opacity:0, x:36, duration:0.9, ease:'power3.out'});
+    gsap.from('.ticker', {opacity:0, y:18, duration:0.9, ease:'power3.out', delay:0.08});
+    gsap.utils.toArray('.project-row').forEach((el, i)=>{
+      gsap.from(el, {opacity:0, y:20, duration:0.9, ease:'power3.out', delay: i*0.06, scrollTrigger:{ trigger: el, start: 'top 92%', toggleActions: 'play none none reset' }});
+    });
+    gsap.from('.card', {opacity:0, y:18, duration:0.9, ease:'power3.out', stagger:0.08, scrollTrigger:{ trigger: '.two-col', start: 'top 90%' }});
+  } else {
+    // simple intersection reveal
+    const io = new IntersectionObserver((entries, obs)=>{
+      entries.forEach(en=>{
+        if(en.isIntersecting){
+          en.target.style.opacity = 1;
+          en.target.style.transform = 'none';
+          obs.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    revealEls.forEach(el=>{
+      el.style.opacity = 0; el.style.transform = 'translateY(12px)';
+      io.observe(el);
+    });
+  }
+
+  // animate ticker (pure CSS-powered infinite across width)
+  (function animateTicker(){
+    const t = document.getElementById('skillTicker');
+    if(!t) return;
+    // duplicate content for continuous loop
+    t.innerHTML = t.innerHTML + t.innerHTML;
+  })();
+
+  // skill bars animate
+  (function animateSkills(){
+    const fills = document.querySelectorAll('.progress');
+    fills.forEach((el, i)=>{
+      const final = el.getAttribute('data-fill') || '80%';
+      setTimeout(()=> el.style.width = final, 300 + i*110);
+    });
+  })();
+
+  // hook CTA scrolls
+  document.getElementById('btnViewProjects').addEventListener('click', ()=> document.getElementById('projects').scrollIntoView({behavior:'smooth'}));
+  document.getElementById('btnPrintResume').addEventListener('click', ()=> openPrintableResume());
+  document.getElementById('btnPrint')?.addEventListener('click', ()=> openPrintableResume());
+
+  // project row interactions (keyboard & click) -> overlay details
+  const rows = document.querySelectorAll('.project-row');
+  rows.forEach(r=>{
+    r.addEventListener('click', ()=> openProjectDetail(r.dataset.id));
+    r.addEventListener('keydown', (e)=> { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProjectDetail(r.dataset.id); } });
+  });
+
+  // downloadable TXT
+  document.getElementById('btnDownloadTxt')?.addEventListener('click', ()=> {
+    const txt = buildPlainTextResume();
+    const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'Sivanandu_Resume.txt';
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  });
+
+  // footer links — placeholder actions
+  document.getElementById('github')?.addEventListener('click', (e)=> { e.preventDefault(); window.open('https://github.com/SivananduBharthavarapu', '_blank'); });
+}
+
+/* --------------------------
+   PROJECT DETAIL OVERLAY (modal)
+   -------------------------- */
+function openProjectDetail(id){
+  const root = document.getElementById('detailRoot');
+  root.innerHTML = ''; root.setAttribute('aria-hidden','false');
+  const overlay = document.createElement('div');
+  overlay.className = 'detail-overlay';
+  overlay.role = 'dialog';
+  overlay.setAttribute('aria-modal','true');
+  overlay.tabIndex = -1;
+
+  const panel = document.createElement('div');
+  panel.className = 'detail-panel';
+  panel.innerHTML = generateDetailHTML(id);
+
+  overlay.appendChild(panel);
+  overlay.addEventListener('click', ()=> closeOverlay());
+  panel.addEventListener('click', e=> e.stopPropagation());
+  root.appendChild(overlay);
+  document.body.style.overflow = 'hidden';
+  if(window.gsap && !prefersReduced) gsap.from(panel, {opacity:0, y:18, duration:0.6, ease:'power3.out'});
+  panel.focus();
+}
+function closeOverlay(){
+  const root = document.getElementById('detailRoot');
+  root.innerHTML = ''; root.setAttribute('aria-hidden','true');
+  document.body.style.overflow = '';
+}
+function generateDetailHTML(id){
+  const map = {
+    'smart-attendance': {
+      title:'Smart Attendance System',
+      role:'Lead Developer',
+      summary:'FaceNet-based real-time attendance with gesture marking and local logging. Built for classroom scale with accuracy optimization and low-latency inference.',
+      bullets:[
+        'Real-time face detection + embedding pipeline (FaceNet).',
+        'Gesture-based confirmation reduced false-positives by 12% in trials.',
+        'Optimized CPU inference pipeline; latency cut by ~40% via batching and lightweight prefilters.'
+      ],
+      tech:'Python · OpenCV · FaceNet · SQLite'
+    },
+    'jarvis': {
+      title:'Jarvis — Voice Assistant',
+      role:'System Architect',
+      summary:'Voice-first assistant integrating Gemini API for contextual responses and Selenium for browser automations. Designed for macro-level productivity tasks.',
+      bullets:[
+        'Contextual command parsing and action mapping.',
+        'Secure automation layer for browser tasks via Selenium with sandboxing.',
+        'Extensible plugin interface for adding workflows.'
+      ],
+      tech:'Python · Gemini API · Selenium'
+    },
+    'movie-recommender': {
+      title:'Movie Recommendation Engine',
+      role:'ML Engineer',
+      summary:'TF-IDF based content recommender with cosine similarity and small-scale A/B validation to ensure relevance for users.',
+      bullets:[
+        'TF-IDF pipeline and metadata ingest.',
+        'Evaluation harness for offline and online A/B tests.',
+        'Lightweight API for frontend integration.'
+      ],
+      tech:'Python · scikit-learn · Flask'
+    },
+    'library-mgmt': {
+      title:'Library Management System',
+      role:'Backend Developer',
+      summary:'Modular Java OOP system with transactional integrity and automated fine calculation. Designed as a teaching-grade production sample.',
+      bullets:[
+        'Layered architecture: DAO / Services / APIs.',
+        'Comprehensive unit tests and input validation.',
+        'Batch job for overdue notifications and reports.'
+      ],
+      tech:'Java · MySQL'
+    },
+    'mern-binding': {
+      title:'MERN Binding Shop (Production)',
+      role:'Full-stack Developer',
+      summary:'Production e-commerce for printing and binding with dynamic pricing, customization, admin dashboard and order lifecycle tracking.',
+      bullets:[
+        'React UI with real-time customization preview.',
+        'Dynamic pricing engine (server-side) and order processing.',
+        'Admin panel for inventory and order workflows.'
+      ],
+      tech:'React · Node · Express · MongoDB'
+    }
+  };
+  const p = map[id] || {title:'Project', role:'', summary:'', bullets:[], tech:''};
+  return `
+    <div tabindex="0">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:12px">
+        <div>
+          <h2 style="margin:0">${p.title}</h2>
+          <div class="mono" style="margin-top:6px">${p.role}</div>
+        </div>
+        <div class="mono" style="font-family:var(--font-code)">${p.tech}</div>
+      </div>
+      <p style="color:var(--txt-secondary);margin-top:12px;line-height:1.6">${p.summary}</p>
+      <ul style="color:var(--txt-secondary);margin-top:12px">
+        ${p.bullets.map(b=>`<li style="margin-bottom:8px">${b}</li>`).join('')}
+      </ul>
+      <div style="margin-top:16px;display:flex;gap:12px">
+        <a class="btn btn-primary" href="mailto:bsivanandu@gmail.com?subject=${encodeURIComponent(p.title)}">Discuss this project</a>
+        <button class="btn btn-ghost" onclick="closeOverlay()">Close</button>
+      </div>
+    </div>
+  `;
+}
+
+/* --------------------------
+   PRINTABLE RESUME (new window)
+   -------------------------- */
+function openPrintableResume(){
+  const name = 'Sivanandu Bharthavarapu';
+  const email = 'bsivanandu@gmail.com';
+  const phone = '+91 8919110478';
+  const education = 'B.Tech CSE (AI/ML) — R.V.R & J.C College of Engineering — CGPA 8.6 (2026)';
+  const experience = [
+    {title:'Machine Learning Intern — GreenAI (2025)', desc:'CNN-based waste classification; preprocessing, augmentation, tuning; pipeline optimization.'},
+    {title:'Web Development Intern — AICTE (May-Jul 2025)', desc:'Built MERN e-commerce for printing & binding with dynamic pricing and admin workflows.'},
+  ];
+  const projects = [
+    'Smart Attendance System — FaceNet, real-time attendance & gesture marking.',
+    'Jarvis Voice Assistant — Voice-based automations using Gemini API and Selenium.',
+    'Movie Recommendation Engine — TF-IDF & cosine-similarity.',
+    'Library Management — Java OOP modular system.',
+    'MERN Binding Shop — Production e-commerce site with admin panel.'
+  ];
+
+  const html = `
+    <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Resume — ${name}</title>
+    <style>
+      body{font-family:Inter,Arial,Helvetica,sans-serif;color:#111;margin:28px}
+      h1{margin:0 0 6px} h2{margin:14px 0 6px}
+      .muted{color:#444}
+    </style></head><body>
+      <h1>${name}</h1><div class="muted">${education}</div><div style="margin-top:8px">Email: ${email} • ${phone}</div>
+      <h2>Experience</h2>
+      ${experience.map(e=>`<p><strong>${e.title}</strong><br><span class="muted">${e.desc}</span></p>`).join('')}
+      <h2>Projects</h2><ul>${projects.map(p=>`<li>${p}</li>`).join('')}</ul>
+      <h2>Achievements</h2><p class="muted">200+ LeetCode solves; HackerRank Gold (Java & Algorithms); Wipro TalentNext; AIR 1100 in TCS CodeVita.</p>
+    </body></html>
+  `;
+  const w = window.open('', '_blank', 'noopener');
+  w.document.write(html);
+  w.document.close();
+  // slight delay to allow paint
+  setTimeout(()=> w.print(), 400);
+}
+
+/* --------------------------
+   Plain text resume builder
+   -------------------------- */
+function buildPlainTextResume(){
+  return [
+    'Sivanandu Bharthavarapu',
+    'Email: bsivanandu@gmail.com',
+    'Phone: +91 8919110478',
+    '',
+    'Education: B.Tech CSE (AI/ML) — CGPA 8.6 (R.V.R & J.C College of Engineering)',
+    '',
+    'Experience:',
+    '- Machine Learning Intern — GreenAI (2025): CNN-based waste classification, preprocessing, tuning.',
+    '- Web Dev Intern — AICTE (May-Jul 2025): MERN e-commerce for printing & binding.',
+    '',
+    'Selected Projects:',
+    '- Smart Attendance System (FaceNet, OpenCV)',
+    '- Jarvis Voice Assistant (Gemini API, Selenium)',
+    '- Movie Recommendation Engine (TF-IDF)',
+    '- Library Management System (Java, MySQL)',
+    '- MERN Binding Shop (Production)'
+  ].join('\\n');
+}
+
+/* --------------------------
+   Keyboard: ESC to close overlays
+   -------------------------- */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape') closeOverlay();
+});
+
+/* --------------------------
+   Initialize after load
+   -------------------------- */
+window.addEventListener('load', ()=> {
+  // small defer to ensure libs loaded
+  setTimeout(()=> {
+    try{ initInteractive(); } catch(e){ console.warn('interactive init failed', e); }
+  }, 80);
+});
+</script>
+</body>
+</html>
